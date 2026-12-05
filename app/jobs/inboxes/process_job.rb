@@ -8,6 +8,7 @@ module Inboxes
 
       Audio::ConvertM4aToMp3Job.perform_now(inbox.id)
       Image::ConvertHeicToJpegJob.perform_now(inbox.id)
+      Image::DescribeJob.perform_now(inbox.id)
 
       Workflows::RunJob.perform_later(inbox.id)
     end

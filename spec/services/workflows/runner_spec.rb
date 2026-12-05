@@ -42,6 +42,15 @@ RSpec.describe Workflows::Runner do
       described_class.new(inbox).call
     end
 
+    it 'interpolates {{vision_response}} from inbox metadata' do
+      workflow.update!(prompt: 'Image analysis: {{vision_response}}')
+      inbox.update!(metadata: { 'vision_response' => 'A receipt for coffee ($4.50).' })
+
+      expect(chat).to receive(:ask).with('Image analysis: A receipt for coffee ($4.50).').and_return(message)
+
+      described_class.new(inbox).call
+    end
+
     it 'records the model and token usage in metadata' do
       described_class.new(inbox).call
 
@@ -131,6 +140,19 @@ RSpec.describe Workflows::Runner do
       end
 
       it 'does not pass with: when inbox has no attachments' do
+        expect(chat).to receive(:ask).with(instance_of(String)).and_return(message)
+
+        described_class.new(inbox).call
+      end
+
+      it 'excludes image attachments when vision_response is present in metadata' do
+        inbox.attachments.attach(
+          io: StringIO.new("\x89PNG\r\n\x1a\n"),
+          filename: 'photo.png',
+          content_type: 'image/png'
+        )
+        inbox.update!(metadata: { 'vision_response' => 'A photo of a cat.' })
+
         expect(chat).to receive(:ask).with(instance_of(String)).and_return(message)
 
         described_class.new(inbox).call

@@ -20,14 +20,16 @@ RSpec.describe Inboxes::ProcessJob, type: :job do
       expect(Workflows::RunJob).not_to have_been_enqueued
     end
 
-    it 'runs audio and image conversions and enqueues Workflows::RunJob once' do
+    it 'runs audio and image conversions, vision description, and enqueues Workflows::RunJob once' do
       allow(Audio::ConvertM4aToMp3Job).to receive(:perform_now).with(inbox.id)
       allow(Image::ConvertHeicToJpegJob).to receive(:perform_now).with(inbox.id)
+      allow(Image::DescribeJob).to receive(:perform_now).with(inbox.id)
 
       described_class.perform_now(inbox.id)
 
       expect(Audio::ConvertM4aToMp3Job).to have_received(:perform_now).with(inbox.id)
       expect(Image::ConvertHeicToJpegJob).to have_received(:perform_now).with(inbox.id)
+      expect(Image::DescribeJob).to have_received(:perform_now).with(inbox.id)
       expect(Workflows::RunJob).to have_been_enqueued.with(inbox.id).once
     end
 

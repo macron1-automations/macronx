@@ -27,7 +27,7 @@
     <%= f.text_area :prompt, rows: 6,
           class: "block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500",
           placeholder: "e.g. You are a news analyst. Analyze the following payload:\n\n{{payload}}" %>
-    <p class="mt-1 text-xs text-gray-500">Use <code>{{payload}}</code> to insert the inbox item's payload. Use <code>{{audio_transcript}}</code> to insert an audio transcription (auto-generated for audio attachments).</p>
+    <p class="mt-1 text-xs text-gray-500">Use <code>{{payload}}</code> to insert the inbox item's payload. Use <code>{{audio_transcript}}</code> to insert an audio transcription (auto-generated for audio attachments). Use <code>{{vision_response}}</code> to insert the vision model's analysis (auto-generated for image attachments).</p>
   </div>
 
   <div>
@@ -36,6 +36,14 @@
           class: "block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500",
           placeholder: "e.g. Write a short, plain-text summary of the text below for an inbox list. Keep it to 1-2 sentences.\n\n{{body}}" %>
     <p class="mt-1 text-xs text-gray-500">Leave blank to use the default summary prompt. Use <code>{{body}}</code> to insert the generated body.</p>
+  </div>
+
+  <div>
+    <%= f.label :vision_prompt, class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= f.text_area :vision_prompt, rows: 4,
+          class: "block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500",
+          placeholder: "e.g. Describe this image in detail, including any visible text." %>
+    <p class="mt-1 text-xs text-gray-500">Optional. Leave blank to use the default vision prompt when an inbox item has an image attachment. Result is available as <code>{{vision_response}}</code>.</p>
   </div>
 
   <div>

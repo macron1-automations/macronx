@@ -3,6 +3,7 @@ module Workflows
     PLACEHOLDER = "{{payload}}"
     BODY_PLACEHOLDER = "{{body}}"
     AUDIO_TRANSCRIPT_PLACEHOLDER = "{{audio_transcript}}"
+    VISION_RESPONSE_PLACEHOLDER = "{{vision_response}}"
     SUPPORTED_IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
 
     DEFAULT_SUMMARY_PROMPT = <<~PROMPT
@@ -37,6 +38,7 @@ module Workflows
     def build_prompt(template, payload)
       result = template.gsub(PLACEHOLDER, payload.to_json)
       result = result.gsub(AUDIO_TRANSCRIPT_PLACEHOLDER, audio_transcript_content) if result.include?(AUDIO_TRANSCRIPT_PLACEHOLDER)
+      result = result.gsub(VISION_RESPONSE_PLACEHOLDER, vision_response_content) if result.include?(VISION_RESPONSE_PLACEHOLDER)
       result
     end
 
@@ -44,12 +46,18 @@ module Workflows
       inbox.metadata&.dig("audio_transcript").to_s
     end
 
+    def vision_response_content
+      inbox.metadata&.dig("vision_response").to_s
+    end
+
     def attachment_args(workflow)
       return {} unless workflow.include_attachments? && inbox.attachments.any?
 
       attachments = inbox.attachments
       attachments = attachments.reject { |a| a.content_type&.start_with?("audio/") } if inbox.metadata&.key?("audio_transcript")
+      attachments = attachments.reject { |a| a.content_type&.start_with?("image/") } if inbox.metadata&.key?("vision_response")
       attachments = attachments.reject { |a| a.content_type&.start_with?("image/") && !SUPPORTED_IMAGE_TYPES.include?(a.content_type) }
+      return {} if attachments.empty?
 
       { with: attachments }
     end
