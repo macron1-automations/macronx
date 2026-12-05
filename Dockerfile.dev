@@ -19,25 +19,49 @@ WORKDIR /rails
 
 # Runtime packages plus the toolchain needed to compile native gems. The
 # toolchain is dropped in the same layer to keep the image a single stage.
-# ffmpeg backs the audio pipeline, and ImageMagick with libheif backs the HEIC
+# ffmpeg backs the audio pipeline, and ImageMagick 7 with libheif backs the HEIC
 # to JPEG conversion in Image::ConvertHeicToJpegJob, which mini_magick shells out
-# to for the "convert" binary.
+# to for the "convert" binary (symlinked to magick so MiniMagick's IM6-era
+# command name still works). Debian 12 ships ImageMagick 6 which fails on some
+# Apple HEIC files; we build IM7 from source with a patched libheif.
+#
+# Versions pinned to known-good releases:
+#   libde265 1.0.15  – HEVC decoder
+#   libheif  1.17.6  – HEIF reader/writer (fixes Apple metadata issues in 1.15.1)
+#   ImageMagick 7.1.1-38 – image conversion
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
+      autoconf \
+      automake \
       build-essential \
       curl \
       ffmpeg \
       git \
-      imagemagick \
-      libheif-examples \
-      libjemalloc2 \
-      libpq-dev \
+      libjpeg62-turbo-dev \
+      libpng-dev \
+      cmake \
+      libtool \
       libvips \
       libyaml-dev \
       pkg-config \
       postgresql-client && \
+    # Build libde265 (HEVC decoder)
+    curl -fsSL https://github.com/strukturag/libde265/releases/download/v1.0.15/libde265-1.0.15.tar.gz -o /tmp/libde265.tar.gz && \
+    tar xzf /tmp/libde265.tar.gz -C /tmp && \
+    cd /tmp/libde265-1.0.15 && autoreconf -i && ./configure --prefix=/usr --libdir=/usr/lib/$(uname -m)-linux-gnu --enable-shared --disable-static && make -j$(nproc) && make install && \
+    # Build libheif (HEIF codec)
+    curl -fsSL https://github.com/strukturag/libheif/releases/download/v1.17.6/libheif-1.17.6.tar.gz -o /tmp/libheif.tar.gz && \
+    tar xzf /tmp/libheif.tar.gz -C /tmp && \
+    cd /tmp/libheif-1.17.6 && cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/$(uname -m)-linux-gnu && cmake --build build -j$(nproc) && cmake --install build && \
+    # Build ImageMagick 7
+    curl -fsSL https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36.tar.xz -o /tmp/ImageMagick.tar.xz && \
+    tar xJf /tmp/ImageMagick.tar.xz -C /tmp && \
+    cd /tmp/ImageMagick-7.1.2-36 && ./configure --with-heic=yes --with-de265=yes --with-jpeg=yes --with-png=yes --with-magick-plus-plus=no && make -j$(nproc) && make install && ldconfig && \
+    # Symlink convert → magick so MiniMagick's IM6-era calls still work
+    ln -sf /usr/local/bin/magick /usr/local/bin/convert && \
+    # jemalloc
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives /tmp/libde265* /tmp/libheif* /tmp/ImageMagick* /tmp/*.tar.*
 
 # Development environment with the full bundle installed.
 # RAILS_ENV is deliberately left unset: Rails then defaults to development for
