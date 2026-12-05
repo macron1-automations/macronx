@@ -45,7 +45,7 @@ Upload or pipe in raw audio files (e.g., from public speeches, intercepted comms
 
 ### Image Intelligence (IMINT)
 
-Capture images from the field (e.g., via Meta glasses, drones, or web captures) and send them to a webhook adapter. The adapter creates an inbox item with the image attached, triggering an analyst-style threat assessment or geographical analysis workflow.
+Capture images from the field (e.g., via Meta glasses, drones, or web captures) and send them to a webhook adapter. MacronX automatically converts HEIC images to JPEG, downsamples oversized images, and runs them through a configurable local vision model (using an optional `vision_prompt` on the workflow) to populate `{{vision_response}}` for downstream threat assessment or geographical analysis.
 *See prompt: [image_analysis.md](prompts/image_analysis.md)*
 
 ### Manual fallback
@@ -92,5 +92,6 @@ Get it at [macron1-automations/macronx-mcp](https://github.com/macron1-automatio
 - **[Docker](docs/DOCKER.md)**: Run the app, background jobs, and a persistent PostgreSQL database with Docker Compose.
 - **[Daily RSS Feed digest](docs/RSS_FEEDS.md)**: Details on the daily feed digest, schedule, and how to run it manually. This digest automatically feeds into the [News Analysis](#news-analysis) workflow.
 - **[Audio transcription](docs/AUDIO_TRANSCRIPTS.md)**: Details on supported audio formats, automatic transcription workflows, and prompt examples.
+- **[Vision processing](docs/VISION.md)**: Details on supported image formats, automatic downsampling, `vision_prompt`, and `{{vision_response}}` workflows.
 - **[Maintenance](docs/MAINTENANCE.md)**: Details on routine maintenance tasks, including reprocessing existing items through updated workflows.
 - **[API ingestion](docs/API.md)**: Details on API ingestion, endpoints, and authentication.

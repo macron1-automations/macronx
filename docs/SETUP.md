@@ -1,12 +1,16 @@
 # Setup & Configuration
 
-## LLM & Transcription configuration
+## LLM, Vision & Transcription configuration
 
 The application uses **Ollama** for workflow execution and summary generation, and **Whisper** for audio transcription:
 
 - **Workflows & Summaries**: Uses Ollama with `Qwen3.6-35B-A3B-NVFP4` by default.
   - `OLLAMA_API_BASE` (default: `http://localhost:1913/v1`, configure in `.env` for custom hosts, e.g. `http://100.95.26.48:1919/v1`)
   - `OLLAMA_MODEL` (default: `Qwen3.6-35B-A3B-NVFP4`)
+- **Vision (Ollama / OpenAI-compatible)**:
+  - `VISION_API_BASE`: Base URL for the vision model endpoint (e.g. `http://100.96.219.81:1143/v1`; falls back to `OLLAMA_API_BASE` if unset).
+  - `VISION_MODEL`: Vision model identifier (default: `qwen3.5:9b`).
+  - `VISION_API_KEY`: Optional API key for the vision endpoint.
 - **Audio Transcription**: Uses a self-hosted Whisper speech-to-text service.
   - `WHISPER_API_BASE`: Base URL for the Whisper service (e.g. `http://100.96.219.81:9000`).
   - `WHISPER_API_KEY`: API key / token for the Whisper endpoint.

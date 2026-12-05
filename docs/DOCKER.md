@@ -114,6 +114,7 @@ reachable at `host.docker.internal`, which `compose.yaml` maps for you. If
 
 ```sh
 OLLAMA_API_BASE=http://host.docker.internal:11434/v1
+VISION_API_BASE=http://host.docker.internal:1143/v1
 WHISPER_API_BASE=http://host.docker.internal:9000
 ```
 
