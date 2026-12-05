@@ -45,14 +45,14 @@ RUN apt-get update -qq && \
       libyaml-dev \
       pkg-config \
       postgresql-client && \
-    # Build libde265 (HEVC decoder)
-    curl -fsSL https://github.com/strukturag/libde265/releases/download/v1.0.15/libde265-1.0.15.tar.gz -o /tmp/libde265.tar.gz && \
+    # Build libde265 (HEVC decoder) — 1.1.3+ uses CMake, not autotools
+    curl -fsSL https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz -o /tmp/libde265.tar.gz && \
     tar xzf /tmp/libde265.tar.gz -C /tmp && \
-    cd /tmp/libde265-1.0.15 && autoreconf -i && ./configure --prefix=/usr --libdir=/usr/lib/$(uname -m)-linux-gnu --enable-shared --disable-static && make -j$(nproc) && make install && \
+    cd /tmp/libde265-1.1.3 && cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/$(uname -m)-linux-gnu && cmake --build build -j$(nproc) && cmake --install build && \
     # Build libheif (HEIF codec)
-    curl -fsSL https://github.com/strukturag/libheif/releases/download/v1.17.6/libheif-1.17.6.tar.gz -o /tmp/libheif.tar.gz && \
+    curl -fsSL https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz -o /tmp/libheif.tar.gz && \
     tar xzf /tmp/libheif.tar.gz -C /tmp && \
-    cd /tmp/libheif-1.17.6 && cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/$(uname -m)-linux-gnu && cmake --build build -j$(nproc) && cmake --install build && \
+    cd /tmp/libheif-1.23.7 && cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/$(uname -m)-linux-gnu && cmake --build build -j$(nproc) && cmake --install build && \
     # Build ImageMagick 7
     curl -fsSL https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36.tar.xz -o /tmp/ImageMagick.tar.xz && \
     tar xJf /tmp/ImageMagick.tar.xz -C /tmp && \
