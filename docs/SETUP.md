@@ -41,7 +41,7 @@ To run the same stack in containers instead, see [Docker](DOCKER.md).
 
 ### Requirements
 
-- Ruby 3.4.4
+- Ruby 4.0.10
 - Rails 8.1
 - PostgreSQL
 
