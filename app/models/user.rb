@@ -10,6 +10,10 @@ class User < ApplicationRecord
 
   before_create :assign_api_token
 
+  def self.signups_enabled?
+    !ActiveModel::Type::Boolean.new.cast(ENV["DISABLE_SIGNUPS"])
+  end
+
   def self.find_by_api_token(raw_token)
     return nil if raw_token.blank?
     find_by(api_token_digest: Digest::SHA256.hexdigest(raw_token))
