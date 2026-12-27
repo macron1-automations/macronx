@@ -39,6 +39,7 @@ RUN apt-get update -qq && \
       git \
       libjpeg62-turbo-dev \
       libpng-dev \
+      libssl-dev \
       cmake \
       libtool \
       libvips \
