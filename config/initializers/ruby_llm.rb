@@ -22,5 +22,5 @@ RubyLLM.configure do |config|
 end
 
 if File.exist?(RubyLLM.config.model_registry_file)
-  RubyLLM.models.load_from_json!(RubyLLM.config.model_registry_file)
+  RubyLLM.models.load_from_json(RubyLLM.config.model_registry_file)
 end
