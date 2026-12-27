@@ -2,7 +2,7 @@ require "solid_queue_monitor"
 
 Rails.application.routes.draw do
   apipie
-  devise_for :users
+  devise_for :users, controllers: { registrations: "users/registrations" }
 
   authenticate :user, ->(u) { u.admin? } do
     mount Avo::Engine, at: "/avo"
